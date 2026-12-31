@@ -3,6 +3,8 @@ using OctoBridge.Api.Extensions;
 using OctoBridge.Api.Middleware;
 using System.Text.Json.Serialization;
 using OctoBridge.Domain.Constants.Messages;
+using OctoBridge.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
@@ -36,5 +38,10 @@ app.UseCors(ConfigurationKeys.DefaultCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+}
 
 app.Run();
